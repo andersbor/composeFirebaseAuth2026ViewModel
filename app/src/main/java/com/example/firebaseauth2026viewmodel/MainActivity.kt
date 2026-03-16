@@ -1,0 +1,71 @@
+package com.example.firebaseauth2026viewmodel
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.firebaseauth2026viewmodel.ui.theme.FirebaseAuth2026ViewModelTheme
+import com.example.firebaseauthexample.AuthenticationViewModel
+import com.example.firebaseauthexample.NavRoutes
+import com.example.firebaseauthexample.screens.AuthenticationScreen
+import com.example.firebaseauthexample.screens.WelcomeScreen
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            FirebaseAuth2026ViewModelTheme {
+                MainScreen()
+            }
+        }
+    }
+}
+
+@Composable
+fun MainScreen(
+    navController: NavHostController = rememberNavController(),
+    authenticationViewModel: AuthenticationViewModel = viewModel()
+) {
+    NavHost(
+        navController = navController,
+        startDestination = NavRoutes.Authentication.route
+    ) {
+        composable(NavRoutes.Authentication.route) {
+            AuthenticationScreen(
+                user = authenticationViewModel.user,
+                message = authenticationViewModel.message,
+                signIn = { email, password -> authenticationViewModel.signIn(email, password) },
+                register = authenticationViewModel::register,
+                navigateToNextScreen = {
+                    navController.navigate(NavRoutes.Welcome.route)
+                }
+            )
+        }
+        composable(NavRoutes.Welcome.route) {
+            WelcomeScreen(
+                user = authenticationViewModel.user,
+                onSignOut = { authenticationViewModel.signOut() },
+                navigateToAuthentication = {
+                    navController.popBackStack(NavRoutes.Authentication.route, inclusive = false)
+                })
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun DefaultPreview() {
+    FirebaseAuth2026ViewModelTheme {
+        MainScreen()
+    }
+}
